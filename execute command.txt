@@ -1,0 +1,132 @@
+To run the **Truth-Seeker's Sandbox** environment, start the environment server first,
+then run the inference agent in a separate terminal.
+
+---
+
+### 1. Initial Setup (one-time)
+
+```bash
+cd /Users/rudra/Downloads/truth_seeker_env
+
+# Activate the venv
+source venv/bin/activate
+
+# Install the package and all dependencies (if not already done)
+pip install -e ".[dev]"
+```
+
+---
+
+### 2. Running the Server (The Environment)
+
+The server must be running BEFORE you start the inference agent.
+
+#### Option A: Direct Python (Fastest for testing)
+
+```bash
+# Terminal 1 — activate venv and start the server
+source venv/bin/activate
+
+# Optional API keys (leave empty if you don't have them)
+export SERPER_API_KEY="your_serper_key"
+export PINECONE_API_KEY="your_pinecone_key"
+
+python server/app.py
+```
+
+*Server starts at `http://localhost:8000`. Health check: `curl http://localhost:8000/health`*
+
+#### Option B: Docker (Matches submission environment)
+
+```bash
+docker build -t truth-seeker-env .
+
+docker run -p 8000:8000 \
+  -e SERPER_API_KEY="your_serper_key" \
+  -e PINECONE_API_KEY="your_pinecone_key" \
+  truth-seeker-env
+```
+
+---
+
+### 3. Running the Inference Agent
+
+Open a **new terminal**, then choose your LLM:
+
+#### 🦙 Option A: Ollama (local, no API key needed) ← RECOMMENDED
+
+Ollama is already running at `http://localhost:11434`.
+
+Available models (choose one):
+  - `llama3.1:latest`     ← best for reasoning (recommended)
+  - `qwen3.5:4b`          ← good alternative
+  - `phi3:3.8b`           ← fastest / lightest
+  - `qwen2.5-coder:3b`   ← code-focused
+  - `deepseek-r1:1.5b`   ← smallest
+
+```bash
+cd /Users/rudra/Downloads/truth_seeker_env
+source venv/bin/activate
+
+export LLM_BASE_URL="http://localhost:11434/v1"
+export MODEL_NAME="llama3.1:latest"
+export OPENAI_API_KEY="ollama"        # Ollama accepts any non-empty string
+
+export API_BASE_URL="http://localhost:8000"   # env server (already the default)
+
+python inference.py
+```
+
+#### 🌐 Option B: OpenAI
+
+```bash
+cd /Users/rudra/Downloads/truth_seeker_env
+source venv/bin/activate
+
+export OPENAI_API_KEY="sk-..."
+export LLM_BASE_URL="https://api.openai.com/v1"   # already the default
+export MODEL_NAME="gpt-4o-mini"
+
+python inference.py
+```
+
+#### 🤗 Option C: HuggingFace Inference API
+
+```bash
+export HF_TOKEN="hf_..."
+export LLM_BASE_URL="https://api-inference.huggingface.co/v1"
+export MODEL_NAME="meta-llama/Llama-3.1-70B-Instruct"
+
+python inference.py
+```
+
+---
+
+### 4. Running Tests & Validation
+
+```bash
+source venv/bin/activate
+pytest tests/ -v
+python validate_submission.py
+```
+
+---
+
+### Summary of Logs
+
+When running `inference.py`, the output will look like this:
+- `[START] task=truth_seeker_easy env=truth_seeker_env model=llama3.1:latest`
+- `[STEP] step=1 action='READ_DOC(query=...)' reward=0.2000 done=False`
+- `[END] success=True steps=3 score=0.8500 rewards=[0.2, 0.2, 0.45]`
+
+---
+
+### Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `404 Not Found` on `/chat/completions` | Wrong `LLM_BASE_URL` | Set `LLM_BASE_URL=http://localhost:11434/v1` for Ollama |
+| `[DEBUG] No API key set` | `OPENAI_API_KEY` not set | For Ollama: `export OPENAI_API_KEY="ollama"` |
+| `Connection refused` on env server | Server not started | Run `python server/app.py` in Terminal 1 first |
+| `ModuleNotFoundError` | venv not activated | Run `source venv/bin/activate` |
+| Slow LLM responses | Large model on CPU | Try `phi3:3.8b` or `deepseek-r1:1.5b` instead |

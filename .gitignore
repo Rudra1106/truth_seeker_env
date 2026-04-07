@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# Environment variable secrets (NEVER commit API keys)
+.env.local
+.secrets
+secrets.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.coveragerc
+
+# MyPy
+.mypy_cache/
+*.pyi
+
+# Model cache (sentence-transformers downloads)
+.cache/
+models/
+
+# Pinecone local cache
+pinecone_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.dockerignore
+
+# HF Space build artifacts
+*.log
